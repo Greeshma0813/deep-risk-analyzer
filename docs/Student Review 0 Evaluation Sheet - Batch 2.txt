@@ -1,0 +1,220 @@
+MADANAPALLE INSTITUTE OF TECHNOLOGY & SCIENCE 
+(UGC-AUTONOMOUS INSTITUTION)  
+Affiliated to JNTUA, Ananthapuramu & Approved by AICTE, New Delhi 
+          NAAC Accredited with A+ Grade, NIRF India Rankings 2024 - Band: 201-300 (Engg.) 
+NBA Accredited - B.Tech. (CIVIL, CSE, ECE, EEE, MECH, CST), MBA & MCA 
+ 
+ 
+DEPARTMENT OF COMPUTER SCIENCE & ENGINEERING 
+Project Work (23CSE703)  
+Review 0 
+ 
+Batch. No: 2 
+ 
+Title: Explainable Software Dependency Risk Analyzer for Java Projects 
+ 
+Guide Name: Dr. R. Nidhya 
+ 
+Total members in Team: 4 
+ 
+S.no Roll no. Name Signature Present/Absent 
+1 23691A0552 Greeshma C   
+2 23691A0531 Charitha P   
+3 23691A0523 Bhavya Reddy S   
+4 23691A0517 Aswini R   
+ 
+Project Coordinator Signature: 
+ 
+Project Domain: Software Security – Software Composition Analysis / Vulnerability Propagation & 
+Program Analysis (DevSecOps) 
+ 
+Abstract:  
+ 
+ 
+ 
+Attach Base Paper with this Document. 
+Modern Java build automation tools such as Apache Maven and Gradle streamline third-party library (TPL) integration 
+but inadvertently propagate cross-library security vulnerabilities across complex software dependency chains, affecting 
+over 70% of enterprise codebases. Existing detection paradigms suffer from substantial operational trade-offs: 
+conventional Software Composition Analysis (SCA) tools rely merely on manifest version matching without verifying 
+code execution, resulting in severe false positives (where over 86% of vulnerable functions remain uninvoked), while 
+traditional call-graph reachability techniques produce coarse alerts because they fail to discern whether downstream 
+invocations execute under safe runtime constraints or guard checks, and they miss modified function signatures during 
+historical library refactoring. 
+To overcome these challenges, this project proposes DepRisk-X (Explainable Software Dependency Risk Analyzer for 
+Java Projects), a fine-grained, explainable vulnerability propagation analysis and risk attribution framework grounded in 
+patch-driven semantic constraint extraction. DepRisk-X operates across three integrated phases: (1) Version-aware 
+vulnerable API extraction that traces Git commit histories backward from security patches to identify refactored or 
+renamed dangerous methods across affected versions; (2) LLM-assisted semantic constraint distillation that analyzes 
+vulnerability fix logic to extract data-flow prerequisites, control-flow branch checks, and configuration conditions into a 
+structured intermediate language (IL), subsequently compiled into verifiable static analysis query rules; and (3) 
+Summary-based cross-library reachability analysis that computes on-demand data-flow summaries across inter-library 
+boundary interfaces to resolve cross-library flow discontinuities without prohibitive whole-program analysis. 
+DepRisk-X evaluates real-world Java CVEs and Maven dependency chains, verifying whether execution paths from 
+application endpoints to dangerous sinks actually satisfy exploit preconditions. By distinguishing callable from truly 
+exploitable paths, the framework reduces false positive vulnerability alarms by 40%–69% compared to traditional SCA 
+scanners. The results are delivered through an interactive developer dashboard featuring explainable call-path 
+visualisations, structured Software Bill of Materials (SBOM) generation (CycloneDX/SPDX), and actionable 
+remediation advice to eliminate alert fatigue in DevSecOps pipelines. 
+
+Base Paper: Fute Sun, Lei Zhang, Zhiyu Wu, Xinyu Chen, Haitao Yu, Tianyang Han, and Min Yang, “Fine-
+Grained Detection of Java Cross-Library Vulnerability Propagation by Extracting Semantic Constraints From 
+Security Patches,” IEEE Transactions on Dependable and Secure Computing, vol. 23, no. 4, pp. 8334–8348, 
+Jul./Aug. 2026. DOI: 10.1109/TDSC.2026.3682678 
+ 
+ 
+Fill the Details after Discussing with the Project Guide 
+ 
+Project title 
+With 
+Justification 
+Title: DepRisk-X: Explainable Software Dependency Risk Analyzer for Java 
+Projects via Patch Semantic Constraints and Cross-Library Reachability 
+Justification: 
+1. Explainable Vulnerability Risk Attribution: Conventional SCA tools report 
+flat, uncontextualized CVE alerts. DepRisk-X explains precisely why a 
+dependency is risky by surfacing the exact inter-library invocation chain, data-
+flow taint propagation path, and unmet exploit constraints. 
+2. Patch-Driven Semantic Constraint Extraction: Rather than treating every 
+API invocation as vulnerable, the system extracts critical exploitation prerequisites 
+(data-flow constraints, control-flow guard checks, and configuration flags) from 
+security patches using LLMs and structured Intermediate Language (IL). 
+3. Version-Aware Vulnerability Tracing: Vulnerable method signatures evolve 
+across library versions due to code refactoring and renaming. Backward commit 
+tracing recovers historical vulnerable APIs, preventing false negatives in legacy 
+dependencies. 
+4. Scalable Cross-Library Summary Analysis: Resolves cross-library flow 
+discontinuities using on-demand interface summaries instead of computationally 
+intractable whole-program analysis, ensuring high efficiency across deep 
+transitive dependency chains. 
+5. Drastic Noise & False-Positive Reduction: Empirical studies reveal that only 
+5.6% of vulnerable dependency paths are method-reachable and only 53.8% 
+satisfy exploit prerequisites; DepRisk-X filters out non-exploitable paths, cutting 
+developer alert fatigue by 40%–69%. 
+Objective and 
+scope of the 
+project 
+Objectives: 
+1. To design a version-aware vulnerable API extraction module that mines Git 
+patch commits and historical versions to isolate vulnerable code snippets and track 
+refactored method signatures across affected library releases. 
+2. To develop an LLM-assisted semantic constraint extractor that distills 
+exploit preconditions (tainted data flows, branch conditions, and configuration 
+toggles) into a domain-specific Intermediate Language (IL). 
+3. To build a robust IL-to-QL parser and validator utilizing ANTLR grammar 
+with automated regression testing against known vulnerable and patched library 
+versions to generate executable static analysis rules. 
+4. To construct an inter-library dependency graph identifying cross-library 
+boundary method calls and flow breakpoints across multi-tier Maven dependency 
+hierarchies. 
+5. To implement on-demand interface summarization generating data-flow and 
+call-relation summaries for boundary methods to overcome cross-library flow 
+discontinuity without full-program overhead. 
+6. To develop an explainable reachability and risk engine that evaluates 
+application call chains against extracted semantic rules and computes an 
+explainable Dependency Risk Score. 
+7. To deliver an interactive web dashboard and SBOM generator providing 
+visual call-trace provenance graphs, CycloneDX/SPDX exports, and prioritized 
+vulnerability mitigation advice. 
+Scope: 
+– Target Ecosystem: Java applications and third-party libraries managed via 
+Apache Maven and Gradle build frameworks. 
+– Input Artifacts: Java source repositories, pom.xml build manifests, compiled 
+bytecode/JARs, and security patch commit diffs. 
+– Security Feeds: NVD, GitHub Security Advisories, and curated CVE-patch 
+datasets across high-impact Java vulnerability classes (e.g., deserialization, code 
+injection, path traversal). 
+– Output Deliverables: Interactive Web Dashboard, CycloneDX 1.5 JSON 
+SBOM, fine-grained call-trace reports, and prioritized remediation guidance. 
+– Out of Scope: Non-JVM package ecosystems (npm, PyPI, Cargo), native JNI 
+binary libraries, and dynamic runtime payload exploitation (DAST/RASP). 
+Basic 
+concepts 
+related to your 
+project 
+1. Cross-Library Vulnerability Propagation: The transmission of security 
+defects from upstream third-party libraries through intermediary dependencies 
+into downstream consumer applications via automated build tools. 
+2. Software Composition Analysis (SCA): Automated inspection of application 
+dependencies against vulnerability databases to discover open-source 
+vulnerabilities and license compliance issues. 
+3. Call Graph Reachability: Static program analysis that determines whether a 
+direct or transitive path exists in the control-flow call graph from application entry 
+points to dangerous library methods. 
+4. Version-Aware Patch Analysis: Reconstructing commit histories backward 
+from security fixes to identify how vulnerable method signatures, parameters, and 
+callers evolved across prior releases. 
+5. Semantic Exploit Constraints: The specific programmatic prerequisites 
+required to trigger a vulnerability, categorized into Data-Flow constraints (tainted 
+inputs), Control-Flow constraints (missing branch guards), and Configuration 
+constraints (enabled feature toggles). 
+6. Intermediate Representation Language (IL): A domain-specific grammar 
+with LOCATE, WHERE, and CHECK primitives that models vulnerability 
+preconditions before compilation into static query rules. 
+7. Flow Discontinuity in Program Analysis: The termination of data-flow and 
+taint propagation at library boundaries when static analyzers cannot resolve 
+external, uncompiled third-party library calls. 
+8. Summary-Based Cross-Library Analysis: Generating lightweight behavioral 
+contracts (input-to-output parameter taints and callback mappings) for boundary 
+APIs to preserve end-to-end data flow without analyzing entire libraries. 
+9. Explainable Software Bill of Materials (SBOM): Machine-readable 
+component inventories (CycloneDX/SPDX) enriched with dependency 
+provenance trees, call reachability indicators, and exploitability justification. 
+10. Empirical Security Metrics: Class-level reachability, method-level 
+reachability, semantic-level reachability, precision, recall, and false-positive 
+reduction rates. 
+Problem 
+Statement 
+Modern Java applications rely heavily on automated package management systems like Maven and 
+Gradle, resulting in extensive transitive dependency chains where upstream security flaws 
+propagate downstream into over 70% of enterprise codebases. However, existing vulnerability 
+analysis methodologies face critical shortcomings in practice. Standard Software Composition 
+Analysis (SCA) tools match dependency versions blindly against advisory databases without 
+inspecting code usage, generating massive false positives—studies indicate that 86.1% of flagged 
+vulnerable functions are never called by downstream software. Recent call-graph reachability 
+approaches attempt to identify execution paths to vulnerable methods, but they exhibit two critical 
+flaws: first, they operate at a coarse syntax level and ignore whether downstream invocations 
+execute under safe conditions (e.g., sanitized inputs, defensive branch checks, or secure default 
+configurations), obscuring the reality that only 53.8% of method-reachable paths actually satisfy 
+exploit prerequisites; second, they rely on version-insensitive vulnerability signatures derived 
+solely from patched releases, missing historical methods that underwent structural refactoring or 
+renaming and causing unacceptable false negatives. Furthermore, analyzing deep cross-library call 
+chains causes severe flow discontinuity at library boundaries unless prohibitive whole-program 
+analysis is applied. Consequently, there is an urgent need for an automated, explainable software 
+dependency risk analyzer that extracts version-aware vulnerable APIs, distills semantic exploit 
+constraints from security patches, resolves cross-library flow discontinuities via on-demand 
+summaries, and delivers transparent, reachability-verified vulnerability assessments to developers. 
+Time plan of 
+the project 
+Weeks 1–3: Literature survey on cross-library vulnerability propagation, base 
+paper analysis (IEEE TDSC VIPERSCAN), setup of Java analysis environments 
+(Soot, Joern, PyDriller). 
+Weeks 4–7: Implementation of the Version-Aware Vulnerable API Extraction 
+module using Git commit history tracing and patch-related code (PRC) slicing. 
+Weeks 8–11: Design of the Intermediate Language (IL) grammar 
+(RuleLanguage.g4) and LLM prompt engineering for semantic constraint 
+extraction (data-flow, control-flow, and configuration conditions). 
+Weeks 12–15: Development of the ANTLR-based IL-to-QL parser, automated 
+regression testing engine across vulnerable/patched versions, and static query 
+compilation. 
+Week 16: Mid-term review: Functional demonstration of vulnerable API 
+extraction and semantic rule generation for benchmark Java CVEs. 
+Weeks 17–20: Construction of the Inter-Library Dependency Graph and Flow-
+Breakpoint identification using JDeps and Soot call graphs. 
+Weeks 21–24: Implementation of on-demand cross-library interface 
+summarization (data flow and call relations) to resolve boundary flow 
+discontinuities. 
+Weeks 25–28: Development of the Explainable Risk Attribution Engine, 
+interactive Web Dashboard, and automated CycloneDX SBOM generator. 
+Weeks 29–32: Comprehensive comparative evaluation against commercial SCA 
+tools (Trivy, OSV-Scanner), documentation, final project report, and defense. 
+ 
+ 
+ 
+Project Guide Signature with Name:  
+ 
+ 
+IDC Member Signature with name                       Project Coordinator                  HOD 
+ 
+ 
+ Comments By IDC member/Project Guide 
