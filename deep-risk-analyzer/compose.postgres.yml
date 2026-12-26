@@ -1,0 +1,22 @@
+name: deprisk-x
+
+services:
+  postgres:
+    image: docker.io/library/postgres:19-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-deprisk}
+      POSTGRES_USER: ${POSTGRES_USER:-deprisk}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-deprisk_local_only}
+    ports:
+      - "${POSTGRES_PORT:-55432}:5432"
+    volumes:
+      - deprisk_pg_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-deprisk} -d ${POSTGRES_DB:-deprisk}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  deprisk_pg_data:
