@@ -49,6 +49,7 @@ public class ReportController {
                     .put("analysisStatus", finding.analysisStatus())
                     .put("riskLevel", finding.risk().level())
                     .put("finalRisk", finding.risk().finalRisk())
+                    .put("severityRemediation", finding.risk().severityRemediation())
                     .put("reachabilityState", finding.risk().reachabilityState()));
         }
         return ResponseEntity.ok(sarif.toPrettyString());

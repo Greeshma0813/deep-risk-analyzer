@@ -29,6 +29,9 @@ public class PipelineRun {
     private String branch;
 
     private String commitSha;
+    private String projectName;
+    private String sourceType;
+    private String source;
     @Column(nullable = false)
     private String status;
     private Instant startedAt;
@@ -52,6 +55,12 @@ public class PipelineRun {
     public String getPipelineId() { return pipelineId; }
     public String getBranch() { return branch; }
     public String getCommitSha() { return commitSha; }
+    public String getProjectName() { return projectName; }
+    public void setProjectName(String projectName) { this.projectName = projectName; }
+    public String getSourceType() { return sourceType; }
+    public void setSourceType(String sourceType) { this.sourceType = sourceType; }
+    public String getSource() { return source; }
+    public void setSource(String source) { this.source = source; }
     public void setCommitSha(String commitSha) { this.commitSha = commitSha; }
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }

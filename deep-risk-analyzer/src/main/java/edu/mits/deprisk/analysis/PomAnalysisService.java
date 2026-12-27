@@ -338,36 +338,25 @@ public class PomAnalysisService {
     }
 
     private RiskAssessment calculateRisk(String severity, String fixedVersion) {
-        double advisorySeverity = switch (severity.toUpperCase()) {
-            case "CRITICAL" -> 1.0;
-            case "HIGH" -> 0.75;
-            case "MEDIUM", "MODERATE" -> 0.5;
-            case "LOW" -> 0.25;
-            default -> 0.1;
-        };
+        RiskModel.Result result = RiskModel.calculate(severity,
+                new RiskModel.Inputs(
+                        RiskModel.severity(severity).score(),
+                        0.0, 0.0, 0.6, 0.0,
+                        fixedVersion == null || fixedVersion.isBlank() ? 0.0 : 0.8,
+                        0.55));
+        double advisorySeverity = result.severity().score();
         double reachabilityConfidence = 0.0;
         double semanticConstraintMatch = 0.0;
         double dependencyExposure = 0.6;
         double sourceRuntimeExposure = 0.0;
         double fixAvailability = fixedVersion == null || fixedVersion.isBlank() ? 0.0 : 0.8;
         double evidenceConfidence = 0.55;
-        double rawRisk = 0.30 * advisorySeverity
-                + 0.25 * reachabilityConfidence
-                + 0.15 * semanticConstraintMatch
-                + 0.10 * dependencyExposure
-                + 0.10 * sourceRuntimeExposure
-                + 0.10 * fixAvailability;
-        double finalRisk = rawRisk * evidenceConfidence;
-        String level = finalRisk < 0.40 ? "LOW" : finalRisk < 0.70 ? "MEDIUM" : finalRisk < 0.90 ? "HIGH" : "CRITICAL";
         return new RiskAssessment(advisorySeverity, reachabilityConfidence, semanticConstraintMatch,
                 dependencyExposure, sourceRuntimeExposure, fixAvailability, evidenceConfidence,
-                round(rawRisk), round(finalRisk), level, "UNKNOWN",
+                result.rawRisk(), result.finalRisk(), result.level(), result.severity().remediation(), "UNKNOWN",
                 List.of("Advisory severity and dependency match are evidence-backed.",
                         "Reachability and semantic constraints are not implemented for this finding."),
-                List.of("bounded call/API reachability evidence",
-                        "semantic constraint match",
-                        "source/runtime exposure",
-                        "validated fix evidence"));
+                result.missingEvidence());
     }
 
     private double round(double value) {

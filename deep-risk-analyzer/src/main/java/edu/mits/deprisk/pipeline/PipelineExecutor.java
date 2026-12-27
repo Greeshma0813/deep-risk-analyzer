@@ -47,9 +47,8 @@ public class PipelineExecutor {
             String commit = gitOutput(workspace, "git", "rev-parse", "--short", "HEAD");
             pipeline.setCommitSha(commit.isBlank() ? pipeline.getCommitSha() : commit);
 
-            boolean buildPassed = runStage(pipeline, "build", project, artifactRoot,
-                    buildCommand(project), "passed", "failed");
-            if (!buildPassed) {
+            StageResult buildResult = runStageFuture(pipeline, "build", project, artifactRoot, buildCommand(project));
+            if (buildResult.failed()) {
                 finishPipeline(pipeline, "FAILED");
                 return;
             }
@@ -57,9 +56,16 @@ public class PipelineExecutor {
             List<Future<StageResult>> parallel = new ArrayList<>();
             parallel.add(executor.submit(() -> runStageFuture(pipeline, "sbom", project, artifactRoot,
                     List.of("syft", "dir:" + project, "-o", "cyclonedx-json=" + artifactRoot.resolve("reports/sbom.cdx.json")))));
-            parallel.add(executor.submit(() -> runStageFuture(pipeline, "osv", project, artifactRoot,
-                    List.of("osv-scanner", "scan", "source", project.toString(), "-r", "--format", "json", "--output-file",
-                            artifactRoot.resolve("reports/osv.json").toString()))));
+            Path pom = findPom(project);
+            boolean osvApplicable = pom != null && pomHasDependencies(pom);
+            List<String> osvCommand = !osvApplicable
+                    ? List.of()
+                    : List.of("osv-scanner", "scan", "source", "-L", pom.toString(), "--format", "json", "--output-file",
+                            artifactRoot.resolve("reports/osv.json").toString());
+            parallel.add(executor.submit(() -> !osvApplicable
+                    ? runNotApplicable(pipeline, "osv", project, artifactRoot,
+                            pom == null ? "No supported dependency manifest was found." : "The POM contains no dependency declarations.")
+                    : runStageFuture(pipeline, "osv", project, artifactRoot, osvCommand)));
             parallel.add(executor.submit(() -> runStageFuture(pipeline, "semgrep", project, artifactRoot,
                     List.of("semgrep", "scan", "--config", "auto", "--json", "--output",
                             artifactRoot.resolve("reports/semgrep.json").toString(), project.toString()))));
@@ -74,7 +80,8 @@ public class PipelineExecutor {
 
             boolean failed = false;
             for (Future<StageResult> future : parallel) {
-                failed |= !future.get().passed();
+                StageResult result = future.get();
+                failed |= result.failed();
             }
             finishPipeline(pipeline, failed ? "FAILED" : "SUCCESS");
         } catch (Exception exception) {
@@ -134,11 +141,6 @@ public class PipelineExecutor {
         return null;
     }
 
-    private boolean runStage(PipelineRun pipeline, String stageName, Path project, Path artifactRoot,
-                             List<String> command, String passedStatus, String failedStatus) throws IOException, InterruptedException {
-        return runStageFuture(pipeline, stageName, project, artifactRoot, command).passed();
-    }
-
     private StageResult runStageFuture(PipelineRun pipeline, String stageName, Path project, Path artifactRoot,
                                        List<String> command) {
         updateStage(pipeline, stageName, "RUNNING", null, null);
@@ -150,10 +152,49 @@ public class PipelineExecutor {
             passed = false;
             try { Files.writeString(log, exception.toString(), StandardCharsets.UTF_8); } catch (IOException ignored) {}
         }
+        if (!passed && "osv".equals(stageName)) {
+            try {
+                String output = Files.readString(log).toLowerCase();
+                if (output.contains("no package sources found") || output.contains("found 0 packages")) {
+                    updateStage(pipeline, stageName, "NOT_APPLICABLE", log.toString(), null);
+                    return new StageResult(true, false);
+                }
+            } catch (IOException ignored) {}
+        }
         Path report = artifactRoot.resolve("reports/" + reportName(stageName));
         updateStage(pipeline, stageName, passed ? "passed" : "failed", log.toString(),
                 Files.exists(report) ? report.toString() : null);
-        return new StageResult(passed);
+        return new StageResult(passed, !passed);
+    }
+
+    private StageResult runNotApplicable(PipelineRun pipeline, String stageName, Path project, Path artifactRoot,
+                                         String reason) {
+        Path log = artifactRoot.resolve("logs/" + stageName + ".log");
+        try { Files.writeString(log, "NOT_APPLICABLE: " + reason + System.lineSeparator(), StandardCharsets.UTF_8); }
+        catch (IOException ignored) {}
+        updateStage(pipeline, stageName, "NOT_APPLICABLE", log.toString(), null);
+        return new StageResult(true, false);
+    }
+
+    private Path findPom(Path project) {
+        Path root = project.resolve("pom.xml");
+        if (Files.isRegularFile(root)) return root;
+        try (java.util.stream.Stream<Path> paths = Files.walk(project)) {
+            return paths.filter(path -> path.getFileName().toString().equals("pom.xml"))
+                    .filter(path -> !path.toString().contains("/target/"))
+                    .findFirst().orElse(null);
+        } catch (IOException exception) {
+            return null;
+        }
+    }
+
+    private boolean pomHasDependencies(Path pom) {
+        try {
+            String content = Files.readString(pom);
+            return content.contains("<dependencies") || content.contains("<dependency>");
+        } catch (IOException exception) {
+            return false;
+        }
     }
 
     private int runProcess(List<String> command, Path directory, Path log) throws IOException, InterruptedException {
@@ -212,5 +253,5 @@ public class PipelineExecutor {
         };
     }
 
-    private record StageResult(boolean passed) {}
+    private record StageResult(boolean passed, boolean failed) {}
 }

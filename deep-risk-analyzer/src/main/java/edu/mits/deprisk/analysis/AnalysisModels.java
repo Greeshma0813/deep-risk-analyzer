@@ -34,6 +34,7 @@ public final class AnalysisModels {
             double rawRisk,
             double finalRisk,
             String level,
+            String severityRemediation,
             String reachabilityState,
             List<String> explanation,
             List<String> missingEvidence) {}
